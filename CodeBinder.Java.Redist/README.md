@@ -97,16 +97,20 @@ settings).
 ```
 
 `Upload` publishes each artifact with `deploy:deploy-file`, to a repository
-that can be personalized with the following variales.
+that can be personalized with the following variables.
 
 ```powershell
-$env:CODEBINDER_JDK_MAVEN_REPO = "https://<repoid>@<host>/<path>"
-$env:CODEBINDER_ANDROID_MAVEN_REPO = "https://<repoid>@<host>/<path>"
+$env:CODEBINDER_JDK_MAVEN_REPO = "<repositoryId>::https://<host>/<path>"
+$env:CODEBINDER_ANDROID_MAVEN_REPO = "<repositoryId>::https://<host>/<path>"
 ```
 
+The format is the `id::url` of the `altDeploymentRepository` parameter of
+`maven-deploy-plugin`, where `<repositoryId>` is the `<server>` id of
+`settings.xml` supplying the credentials. The legacy `id::default::url` is
+accepted too.
 
 Either variable left unset falls back to maven central with the id `central`.
-A value without the `<repositoryId>@` part is rejected outright.
+A value without the `<repositoryId>::` part is rejected outright.
 
 What consumers resolve is a parent-free descriptor with the version resolved,
 written by `flatten-maven-plugin` to `<module>/target/pom-publish.xml`. The

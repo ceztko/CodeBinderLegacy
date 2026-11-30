@@ -17,8 +17,11 @@ param (
 $PSNativeCommandUseErrorActionPreference = $true
 $ErrorActionPreference = 'stop'
 
-# Splits "https://<repositoryId>@host/path" into the repository id, which selects
-# the <server> of settings.xml holding the credentials, and the url to publish to.
+# Splits "<repositoryId>::<url>", the format of the altDeploymentRepository
+# parameter of maven-deploy-plugin, into the repository id, which selects the
+# <server> of settings.xml holding the credentials, and the url to publish to.
+# As in maven-deploy-plugin, the legacy "<repositoryId>::<layout>::<url>" is
+# accepted too, with "default" as the only layout maven 3 supports.
 # An empty spec means maven central, which nobody here can write to: an Upload
 # that forgot to set the variable fails on authentication instead of publishing
 # somewhere unintended.
@@ -28,11 +31,16 @@ function resolveRepository([string]$spec, [string]$variableName)
         return @{ Id = "central"; Url = "https://repo.maven.apache.org/maven2" }
     }
 
-    if ($spec -notmatch '^(?<scheme>[a-zA-Z][a-zA-Z0-9+.-]*://)(?<id>[^/@]+)@(?<location>.+)$') {
-        throw "${variableName} must have the form <scheme>://<repositoryId>@<host>/<path>, got '${spec}'"
+    if ($spec -match '^(?<id>.+?)::(?<layout>.+?)::(?<url>.+)$') {
+        if ($Matches.layout.Trim() -cne 'default') {
+            throw "${variableName} has unsupported layout '$($Matches.layout)', use the form <repositoryId>::<url>, got '${spec}'"
+        }
+    }
+    elseif ($spec -notmatch '^(?<id>.+?)::(?<url>.+)$') {
+        throw "${variableName} must have the form <repositoryId>::<url>, got '${spec}'"
     }
 
-    return @{ Id = $Matches.id; Url = $Matches.scheme + $Matches.location }
+    return @{ Id = $Matches.id.Trim(); Url = $Matches.url.Trim() }
 }
 
 function doWork()
@@ -45,11 +53,11 @@ function doWork()
 
     # The two artifacts go to two different repositories, for example
     #
-    #   $env:CODEBINDER_JDK_MAVEN_REPO = "https://<repositoryId>@<host>/<path>"
-    #   $env:CODEBINDER_ANDROID_MAVEN_REPO = "https://<repositoryId>@<host>/<path>"
+    #   $env:CODEBINDER_JDK_MAVEN_REPO = "<repositoryId>::https://<host>/<path>"
+    #   $env:CODEBINDER_ANDROID_MAVEN_REPO = "<repositoryId>::https://<host>/<path>"
     #
-    # where the part before the "@" is the <server> id of settings.xml that
-    # supplies the credentials for that host.
+    # where <repositoryId> is the <server> id of settings.xml that supplies the
+    # credentials for that host.
     $jdkRepository = resolveRepository $env:CODEBINDER_JDK_MAVEN_REPO "CODEBINDER_JDK_MAVEN_REPO"
     $androidRepository = resolveRepository $env:CODEBINDER_ANDROID_MAVEN_REPO "CODEBINDER_ANDROID_MAVEN_REPO"
 
