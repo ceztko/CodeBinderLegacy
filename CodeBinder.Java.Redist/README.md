@@ -72,7 +72,8 @@ the memory available to the process. `BinderUtils.addMemoryPressure()`/`removeMe
 the generated wrappers call, keep the count of the native bytes reported by the
 wrappers not yet finalized (`MemoryPressure`). When it grows past a threshold
 they request a collection with `Runtime.getRuntime().gc()`, at most one per
-threshold reported, as the JDK does for direct buffers.
+threshold reported, as the JDK does for direct buffers in
+`java.nio.Bits.reserveMemory()`.
 
 The threshold defaults to 1/8 of the maximum Java heap (`Runtime.maxMemory()`).
 Set it with a system property, in bytes with an optional `k`/`m`/`g` suffix;

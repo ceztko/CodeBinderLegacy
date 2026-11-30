@@ -13,9 +13,11 @@ import java.util.concurrent.atomic.AtomicLong;
 // collected only when the Java heap itself needs it, possibly much later, and
 // the native memory grows meanwhile. This class counts the native bytes that
 // the wrappers report and, when they grow past a threshold, requests a
-// collection itself, as the JDK does for direct buffers. The wrappers found
-// unreachable are then freed by their finalizers, which also remove their
-// pressure.
+// collection itself, as the JDK does for direct buffers in
+// java.nio.Bits.reserveMemory(), see
+// https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/nio/Bits.java
+// The wrappers found unreachable are then freed by their finalizers, which also
+// remove their pressure.
 //
 // The threshold defaults to 1/8 of the maximum Java heap. It can be set with
 // the "codebinder.memoryPressureThreshold" system property, in bytes with an
