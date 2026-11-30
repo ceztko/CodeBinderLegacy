@@ -47,7 +47,7 @@ api 'org.codebinder:codebinder-android-redist:1.0.0'
 ## Layout
 
 ```
-src/main/java/CodeBinder/                 35 classes shared by both artifacts
+src/main/java/CodeBinder/                 36 classes shared by both artifacts
 src/main/java8/CodeBinder/BinderUtils.java     baseline, no Cleaner, no reflection
 src/main/java9/CodeBinder/BinderUtils.java     java.lang.ref.Cleaner
 src/main/resources-android/               proguard rules, android artifact only
@@ -62,6 +62,28 @@ one depending on its `--release`. Check with:
 javap -p CodeBinder/BinderUtils.class
 javap -p META-INF/versions/9/CodeBinder/BinderUtils.class
 ```
+
+## Native memory pressure
+
+The JVM has no counterpart of .NET `GC.AddMemoryPressure()`: a wrapper of a few
+bytes that owns megabytes of native memory is collected only when the Java heap
+itself needs it, and meanwhile the native memory can grow enough to exhaust
+the memory available to the process. `BinderUtils.addMemoryPressure()`/`removeMemoryPressure()`, which
+the generated wrappers call, keep the count of the native bytes reported by the
+wrappers not yet finalized (`MemoryPressure`). When it grows past a threshold
+they request a collection with `Runtime.getRuntime().gc()`, at most one per
+threshold reported, as the JDK does for direct buffers.
+
+The threshold defaults to 1/8 of the maximum Java heap (`Runtime.maxMemory()`).
+Set it with a system property, in bytes with an optional `k`/`m`/`g` suffix;
+`0` never requests a collection:
+
+```
+-Dcodebinder.memoryPressureThreshold=64m
+```
+
+The collections are requested with an explicit GC, so `-XX:+DisableExplicitGC`
+turns them off.
 
 ## Building
 

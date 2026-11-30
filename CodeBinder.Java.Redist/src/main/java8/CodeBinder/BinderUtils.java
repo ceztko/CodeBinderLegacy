@@ -80,14 +80,15 @@ public class BinderUtils
             throw new IllegalArgumentException();
     }
 
+    // There's no equivalent in Java: MemoryPressure requests the collections
     public static void addMemoryPressure(long bytesAllocated)
     {
-        // Do nothing, there's no equivalent in Java
+        MemoryPressure.add(bytesAllocated);
     }
 
     public static void removeMemoryPressure(long bytesAllocated)
     {
-        // Do nothing, there's no equivalent in Java
+        MemoryPressure.remove(bytesAllocated);
     }
 
     static void registerForFinalization(Object obj, IObjectFinalizer finalizer)
