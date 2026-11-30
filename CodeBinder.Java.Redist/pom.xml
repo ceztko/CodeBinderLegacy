@@ -22,7 +22,7 @@
         <!-- The version of both artifacts. This is the only place it's declared:
              maven requires every child to restate its parent version, so the
              modules refer to it through this property -->
-        <revision>1.0.0</revision>
+        <revision>1.0.1</revision>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.test.skip>true</maven.test.skip>

@@ -31,7 +31,7 @@ Maven, for a generated JDK wrapper:
 <dependency>
     <groupId>org.codebinder</groupId>
     <artifactId>codebinder-redist</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
 </dependency>
 ```
 
@@ -41,7 +41,7 @@ Gradle, for a generated Android library. It has to be `api`, not
 the AAR.
 
 ```groovy
-api 'org.codebinder:codebinder-android-redist:1.0.0'
+api 'org.codebinder:codebinder-android-redist:1.0.1'
 ```
 
 ## Layout
