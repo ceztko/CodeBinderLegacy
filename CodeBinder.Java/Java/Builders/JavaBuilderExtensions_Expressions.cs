@@ -119,6 +119,15 @@ static partial class JavaBuilderExtension
             return builder;
         }
 
+        var expressionSymbol = syntax.Expression.GetTypeSymbol(context);
+        if (expressionSymbol?.TypeKind == TypeKind.Enum)
+        {
+            // Handle cast from enum, using the enum value
+            builder.Parenthesized().Append(syntax.Type, context).Close()
+                .Parenthesized().Append(syntax.Expression, context).Close().Dot().Append("value");
+            return builder;
+        }
+
         builder.Parenthesized().Append(syntax.Type, context).Close().Append(syntax.Expression, context);
         return builder;
     }
