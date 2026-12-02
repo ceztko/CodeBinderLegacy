@@ -6,7 +6,7 @@
     <RollForward>LatestMajor</RollForward>
     <Nullable>enable</Nullable>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <Version>1.5.5</Version>
+    <Version>1.5.6</Version>
     <PackageIcon>icon.png</PackageIcon>
     <Description>CodeBinder code transpiler</Description>
     <PackAsTool>true</PackAsTool>

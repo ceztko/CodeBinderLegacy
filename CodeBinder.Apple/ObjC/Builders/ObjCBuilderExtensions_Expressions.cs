@@ -331,6 +331,8 @@ static partial class ObjCBuilderExtension
         var type = syntax.Type.GetTypeSymbolThrow(context);
         if (type.TryGetObjCPrimitiveType(out var objcName))
             builder.Parenthesized().Append(objcName).Close().Append(syntax.Expression, context);
+        else if (type.TypeKind == TypeKind.Enum)
+            builder.Parenthesized().Append(syntax.Type, context).Close().Append(syntax.Expression, context); // Enums are C enums, use a plain cast
         else
             builder.Append("CBCastOperator").AngleBracketed().Append(syntax.Type, context).Close().Parenthesized().Append(syntax.Expression, context).Close();
         return builder;
